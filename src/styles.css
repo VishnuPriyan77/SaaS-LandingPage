@@ -2422,3 +2422,18 @@ a:not(.wordmark):not(.footer-name):not(.btn-primary):hover{
 .footer-bottom a,.direct-email,.copy-email,.menu-bottom>a{
   color:var(--accent)
 }
+
+/* The AE film is scroll-seeked; these light fields keep an independent loop clock. */
+.hero-runway{height:700svh}
+.hero-stage{background:linear-gradient(120deg,#078cc9,#06b9db)}
+.hero-intro{opacity:1;transition:none}
+.ambient-glow{position:absolute;inset:-12%;pointer-events:none;overflow:hidden;opacity:.24;mix-blend-mode:screen}
+.ambient-glow span{position:absolute;display:block;will-change:transform;filter:blur(56px);border-radius:50%;animation-timing-function:ease-in-out;animation-iteration-count:infinite}
+.ambient-glow-pink{left:7%;top:32%;width:55%;height:50%;background:radial-gradient(ellipse,rgba(252,22,142,.8),rgba(233,91,169,.2) 45%,transparent 72%);animation-name:ambient-pink;animation-duration:13s}
+.ambient-glow-cyan{right:-2%;top:6%;width:59%;height:76%;background:radial-gradient(ellipse,rgba(126,240,255,.65),rgba(6,185,219,.18) 48%,transparent 74%);animation-name:ambient-cyan;animation-duration:17s}
+@keyframes ambient-pink{0%,100%{transform:translate(-5%,8%) rotate(-12deg) scale(.95)}50%{transform:translate(18%,-12%) rotate(9deg) scale(1.12)}}
+@keyframes ambient-cyan{0%,100%{transform:translate(8%,-5%) scale(1.07)}50%{transform:translate(-15%,12%) scale(.9)}}
+.static-story.hero-runway{height:auto}
+@media(max-width:650px){.hero-runway{height:700svh}.hero-film{object-fit:contain;object-position:center}.ambient-glow span{filter:blur(38px)}}
+@media(prefers-reduced-motion:reduce){.ambient-glow{display:none}}
+.hero-intro h1{text-shadow:0 2px 4px rgba(9,43,115,.38),0 7px 28px rgba(9,43,115,.48)}
