@@ -3,7 +3,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDown, ArrowUp, ArrowUpRight, Check, Copy, EnvelopeSimple, LinkedinLogo, List, Play, X } from '@phosphor-icons/react';
 import '@fontsource-variable/manrope';
-import { range, studioAt } from './studio';
+import { PORTAL_REVEAL_END, range, studioAt } from './studio';
 import { EMAIL, enquiryDraft } from './enquiry';
 import { approachAt } from './approach-motion';
 
@@ -11,6 +11,9 @@ gsap.registerPlugin(ScrollTrigger);
 const A = '/assets/redesign-v1/';
 const OPENING = '/assets/cursor-glass/opening-v12.mp4';
 const OPENING_POSTER = '/assets/cursor-glass/opening-v12.webp';
+const PUZZLE = '/assets/approach-puzzle/assembly-v2.mp4';
+const PUZZLE_POSTER = '/assets/approach-puzzle/opening.webp';
+const PUZZLE_STILL = '/assets/approach-puzzle/assembled.webp';
 type Modal = 'menu' | 'contact' | 'ofacto' | 'reel' | null;
 const approach = [
   { title: 'Understand', file: 'approach-understand', copy: 'It starts with your product and the people it’s for. Together, we identify the core idea, the problem it solves and what the viewer should understand by the end.', alt: 'Several product ideas converge into one clear red focal point on a glass frame.' },
@@ -32,7 +35,9 @@ function TextLink({ children, onClick, primary = false }: { children: React.Reac
 function Opening({ reduced, onContact }: { reduced: boolean; onContact: () => void }) {
   const root = useRef<HTMLElement>(null);
   const video = useRef<HTMLVideoElement>(null);
+  const puzzleVideo = useRef<HTMLVideoElement>(null);
   const [failed, setFailed] = useState(false);
+  const [puzzleFailed, setPuzzleFailed] = useState(false);
   const [replay, setReplay] = useState(0);
   useLayoutEffect(() => {
     if (reduced) return;
@@ -41,6 +46,22 @@ function Opening({ reduced, onContact }: { reduced: boolean; onContact: () => vo
     const node = (selector: string) => section.querySelector<HTMLElement>(selector)!;
     const intro = node('.hero-intro'), promise = node('.promise'), shade = node('.film-shade'), portal = node('.approach-portal'), portalCopy = node('.portal-copy'), cue = node('.hero-bottom'), glow = node('.ambient-glow');
     let disposed = false, progress = 0, desired = 0;
+    let stageVisible = false, portalReady = false, puzzleActive = false;
+    const syncPuzzle = () => {
+      const puzzle = puzzleVideo.current;
+      const active = stageVisible && portalReady;
+      if (!puzzle || active === puzzleActive) return;
+      puzzleActive = active;
+      if (!active) puzzle.pause();
+      else if (!puzzle.ended) void puzzle.play().catch((error: DOMException) => {
+        if (!disposed && puzzleActive && error.name !== 'AbortError') setPuzzleFailed(true);
+      });
+    };
+    const stageObserver = new IntersectionObserver(([entry]) => {
+      stageVisible = entry.isIntersecting && entry.intersectionRatio >= .2;
+      syncPuzzle();
+    }, { threshold: .2 });
+    stageObserver.observe(node('.hero-stage'));
     const seek = () => {
       if (disposed || film.readyState < 1 || film.seeking) return;
       if (Math.abs(film.currentTime - desired) > .01) film.currentTime = desired;
@@ -61,10 +82,14 @@ function Opening({ reduced, onContact }: { reduced: boolean; onContact: () => vo
       promise.style.visibility = p > .35 && p < .82 ? 'visible' : 'hidden';
       shade.style.opacity = String(pose.shade);
       portal.style.visibility = pose.portalVisible ? 'visible' : 'hidden';
-      portal.style.clipPath = `inset(${pose.portalInsetY}% ${pose.portalInsetX}%)`;
+      portal.style.transform = `scale(${pose.portalScale})`;
       portalCopy.style.opacity = String(pose.portalCopy);
       portalCopy.style.pointerEvents = pose.portalInteractive ? 'auto' : 'none';
       portalCopy.inert = !pose.portalInteractive;
+      portalReady = pose.portalScale >= .999;
+      syncPuzzle();
+      const puzzle = puzzleVideo.current;
+      if (pose.portalScale === 0 && puzzle && puzzle.currentTime > 0) puzzle.currentTime = 0;
       cue.style.opacity = String(1 - range(p, .15, .24)); cue.style.visibility = p > .25 ? 'hidden' : 'visible';
     };
     const start = () => { if (!disposed) render(progress); };
@@ -75,10 +100,12 @@ function Opening({ reduced, onContact }: { reduced: boolean; onContact: () => vo
     render(0); if (film.readyState >= 1) start();
     return () => {
       disposed = true; film.pause();
+      stageObserver.disconnect();
+      puzzleVideo.current?.pause();
       film.removeEventListener('loadedmetadata', start); film.removeEventListener('seeked', seek); film.removeEventListener('error', error);
       tween.scrollTrigger?.kill(); tween.kill();
       intro.inert = false; portalCopy.inert = false;
-      for (const el of [intro, promise, shade, portal, portalCopy, cue, glow]) { el.style.opacity = ''; el.style.visibility = ''; el.style.transform = ''; el.style.clipPath = ''; el.style.pointerEvents = ''; }
+      for (const el of [intro, promise, shade, portal, portalCopy, cue, glow]) { el.style.opacity = ''; el.style.visibility = ''; el.style.transform = ''; el.style.pointerEvents = ''; }
     };
   }, [reduced, replay]);
   return <section className={`hero-runway ${reduced ? 'static-story' : ''}`} ref={root} aria-label="Introduction and creative approach">
@@ -89,7 +116,17 @@ function Opening({ reduced, onContact }: { reduced: boolean; onContact: () => vo
       <div className="hero-intro"><h1>Your story.<br />In motion.</h1><div className="hero-description"><p>SaaS explainers, product demos and launch films.</p><button className="btn-primary hero-contact" onClick={onContact}>Start a project <ArrowUpRight size={17} /></button></div></div>
       <div className="hero-bottom"><a className="micro scroll-cue" href="#approach" onClick={e => { e.preventDefault(); const el = root.current!; window.scrollTo({ top: reduced ? el.offsetTop + el.offsetHeight : el.offsetTop + (el.offsetHeight - innerHeight) * .45, behavior: reduced ? 'auto' : 'smooth' }); }}><ArrowDown size={15} /> Scroll to explore</a>{!reduced && <button className="micro replay-intro" onClick={() => { window.scrollTo({ top: 0, behavior: 'auto' }); setReplay(n => n + 1); }}><Play size={11} /> Restart scene</button>}<span className="micro hero-index">01 — Introduction</span></div>
       <div className="promise"><span className="micro">THE IDEA BEHIND THE WORK</span><h2>I find the story<br />in your product.<br /><span>Then bring it to life.</span></h2></div>
-      <div className="approach-portal"><img src={`${A}approach-reveal.webp`} alt="A sequence of glass story frames progresses from an initial sketch to a finished design." /><div className="portal-shade" /><div className="portal-copy"><div><p className="micro">01 / THE APPROACH</p><h2>How I shape<br />your story.</h2></div><div className="portal-summary"><p>I begin with what your product does, who it helps and what they need to understand. That gives every scene a reason to be there.</p><TextLink primary onClick={onContact}>Tell me about your project</TextLink></div><div className="practice-ribbon micro">SaaS explainers <span>Product demos</span><span>Launch films</span><span>Promotional videos</span></div></div></div>
+      <div className="approach-portal">
+        {reduced || puzzleFailed
+          ? <img className="portal-film" src={PUZZLE_STILL} alt="" loading="lazy" />
+          : <video className="portal-film" ref={puzzleVideo} src={PUZZLE} poster={PUZZLE_POSTER} muted playsInline preload="auto" aria-hidden="true" onError={() => setPuzzleFailed(true)} />}
+        <div className="portal-shade" aria-hidden="true" />
+        <div className="portal-copy">
+          <div><p className="micro">01 / THE APPROACH</p><h2>How I shape<br />your story.</h2></div>
+          <div className="portal-summary"><p>I begin with what your product does, who it helps and what they need to understand. That gives every scene a reason to be there.</p><TextLink primary onClick={onContact}>Tell me about your project</TextLink></div>
+          <div className="practice-ribbon micro">SaaS explainers <span>Product demos</span><span>Launch films</span><span>Promotional videos</span></div>
+        </div>
+      </div>
     </div>
   </section>;
 }
@@ -153,7 +190,21 @@ export function App() {
   useEffect(() => { if (!modal) return; lastFocus.current = document.activeElement as HTMLElement; const previous = document.body.style.overflow; document.body.style.overflow = 'hidden'; dialog.current?.showModal(); return () => { document.body.style.overflow = previous; dialog.current?.close(); lastFocus.current?.focus(); }; }, [modal]);
   const close = () => { filmRef.current?.pause(); setModal(null); setEmailReady(false); setCopied(false); };
   const contact = () => { setEmailReady(false); setModal('contact'); };
-  const navigate = (id: string) => { close(); requestAnimationFrame(() => { if (id === 'top') window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); else if (id === 'approach' && !reduced) { const hero = document.querySelector<HTMLElement>('.hero-runway')!; window.scrollTo({ top: hero.offsetTop + (hero.offsetHeight - innerHeight) * .995, behavior: 'smooth' }); } else document.getElementById(id)?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }); }); };
+  const navigate = (id: string) => {
+    close();
+    requestAnimationFrame(() => {
+      if (id === 'top') {
+        window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+      } else if (id === 'approach' && !reduced) {
+        const hero = document.querySelector<HTMLElement>('.hero-runway')!;
+        const revealEnd = hero.offsetTop + (hero.offsetHeight - innerHeight) * PORTAL_REVEAL_END;
+        // Land beyond the threshold even when the browser rounds scroll positions.
+        window.scrollTo({ top: Math.ceil(revealEnd) + 1, behavior: 'smooth' });
+      } else {
+        document.getElementById(id)?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+      }
+    });
+  };
   return <div ref={root} className={`motion-site ${reduced ? 'reduced-motion' : ''}`}>
     <a className="skip-link" href="#work">Skip to selected work</a>
     <header className="site-header"><div className="header-socials"><a href={`mailto:${EMAIL}`} aria-label="Email Vishnu"><EnvelopeSimple size={19} weight="light" /></a><a href="https://www.linkedin.com/in/b-vishnu-priyan/" target="_blank" rel="noreferrer" aria-label="Vishnu Priyan on LinkedIn"><LinkedinLogo size={18} /></a></div><a href="#top" className="wordmark" onClick={e => { e.preventDefault(); navigate('top'); }} aria-label="Vishnu Priyan, back to top">vishnu priyan<span>INDEPENDENT MOTION DESIGNER</span></a><div className="header-actions"><button className="btn-primary nav-contact" onClick={contact}>Start a project <ArrowUpRight size={16} /></button><button className="menu-trigger micro" onClick={() => setModal('menu')} aria-haspopup="dialog" aria-label="Menu"><span className="menu-label">Menu</span><List size={25} weight="light" /></button></div></header>

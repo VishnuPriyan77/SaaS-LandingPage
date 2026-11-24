@@ -14,7 +14,7 @@ test('the scroll film begins at frame zero and stays inside decoded media bounds
   }
   assert.equal(studioAt(.9, duration).videoTime, studioAt(1, duration).videoTime);
 });
-test('reversing the scroll reproduces the exact media and image-reveal pose', () => {
+test('reversing the scroll reproduces the exact media and video reveal pose', () => {
   const positions = [0, .01, .15, .32, .45, .65, .76, .84, .97, 1];
   const forward = positions.map(p => studioAt(p));
   for (let i = positions.length - 1; i >= 0; i--) assert.deepEqual(studioAt(positions[i]), forward[i]);
@@ -27,8 +27,10 @@ test('headlines have distinct reading beats and contact controls wait for full r
   }
   assert.equal(studioAt(.6).promiseOpacity, 1);
   assert.equal(studioAt(0).portalVisible, false);
-  assert.equal(studioAt(1).portalInsetX, 0);
-  assert.equal(studioAt(1).portalInsetY, 0);
+  assert.equal(studioAt(.91).portalScale, 0);
+  assert.ok(studioAt(.92).portalScale > 0 && studioAt(.92).portalScale < .05);
+  assert.equal(studioAt(.995).portalScale, 1);
+  assert.equal(studioAt(1).portalScale, 1);
 });
 test('short media cannot cause an out-of-range video seek', () => {
   for (const duration of [1, 3, 5, 15]) {

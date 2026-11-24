@@ -279,13 +279,16 @@ section[id],div[id]{
   position:absolute;
   inset:0;
   visibility:hidden;
-  clip-path:inset(43% 44%);
-  background:var(--bg)
+  transform:scale(0);
+  transform-origin:center;
+  background:#10384e
 }
-.approach-portal>img{
+.portal-film{
+  display:block;
   width:100%;
   height:100%;
-  object-fit:cover
+  object-fit:cover;
+  object-position:center
 }
 .portal-shade{
   position:absolute;
@@ -990,7 +993,7 @@ select{
 .static-story .approach-portal{
   position:relative;
   height:100svh;
-  clip-path:none;
+  transform:none;
   visibility:visible
 }
 .static-story .portal-copy{
@@ -1198,9 +1201,6 @@ select{
     font-size:17vw;
     line-height:.95;
     margin-top:16px
-  }
-  .approach-portal>img{
-    object-position:45% center
   }
   .portal-shade{
     background:var(--scrim)
@@ -1611,11 +1611,12 @@ select{
 .personal .work-caption{
   background:var(--bg)
 }
-@media(max-width:650px){
-  .approach-portal>img{
-    object-fit:contain;
-    object-position:center
+@media(max-aspect-ratio:4/3){
+  .portal-film{
+    object-fit:contain
   }
+}
+@media(max-width:650px){
   .portal-shade{
     background:var(--scrim-soft)
   }
