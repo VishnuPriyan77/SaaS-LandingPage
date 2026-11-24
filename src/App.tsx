@@ -16,7 +16,7 @@ const PUZZLE_POSTER = '/assets/approach-puzzle/opening.webp';
 const PUZZLE_STILL = '/assets/approach-puzzle/assembled.webp';
 type Modal = 'menu' | 'contact' | 'ofacto' | 'reel' | null;
 const approach = [
-  { title: 'Understand', file: 'approach-understand', copy: 'It starts with your product and the people it’s for. Together, we identify the core idea, the problem it solves and what the viewer should understand by the end.', alt: 'Several product ideas converge into one clear red focal point on a glass frame.' },
+  { title: 'Understand', file: 'approach-understand-collage', square: true, copy: 'It starts with your product and the people it’s for. Together, we identify the core idea, the problem it solves and what the viewer should understand by the end.', alt: 'Blue and pink cut-paper shapes and gray clouds rise above a person resting their chin on one hand.' },
   { title: 'Shape', file: 'approach-shape', copy: 'I build the story through script, storyboard and visual direction. We decide what to show, what to say and how each moment leads to the next.', alt: 'Three story frames progress from a wireframe sketch to a finished composition.' },
   { title: 'Bring to life', file: 'approach-bring-to-life-v2', copy: 'Animation, editing, music and sound bring the story together. I refine the pacing and details so the finished film feels clear, cohesive and true to your product.', alt: 'A red cube follows a looping motion path with keyframes and ghosted rotation poses.' },
 ];
@@ -152,7 +152,7 @@ function Approach({ reduced, onContact }: { reduced: boolean; onContact: () => v
     <div className="approach-stage">
       <div className="chapter-backdrops" aria-hidden="true">{approach.map(item => <img className="chapter-backdrop" key={item.file} src={`${A}${item.file}.webp`} alt="" />)}</div>
       <div className="chapter-inner motion-chapter-inner">
-        <div className="chapter-image-stack">{approach.map(item => <figure className="chapter-image-layer" key={item.file}><img src={`${A}${item.file}.webp`} alt={item.alt} /></figure>)}</div>
+        <div className="chapter-image-stack">{approach.map(item => <figure className={item.square ? 'chapter-image-layer chapter-image-layer--square' : 'chapter-image-layer'} key={item.file}><img src={`${A}${item.file}.webp`} alt={item.alt} /></figure>)}</div>
         <div className="chapter-copy-stack">{approach.map((item, i) => <section className="chapter-copy chapter-motion-copy" key={item.title} aria-labelledby={`approach-${i}`}><p className="micro chapter-number">0{i + 1} / 03</p><h3 id={`approach-${i}`}>{item.title}</h3><p>{item.copy}</p><TextLink primary onClick={onContact}>Talk through your idea</TextLink></section>)}</div>
       </div>
     </div>
