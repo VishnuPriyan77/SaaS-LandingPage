@@ -17,8 +17,8 @@ const PUZZLE_STILL = '/assets/approach-puzzle/assembled.webp';
 type Modal = 'menu' | 'contact' | 'ofacto' | 'reel' | null;
 const approach = [
   { title: 'Understand', file: 'approach-understand-collage', square: true, copy: 'It starts with your product and the people it’s for. Together, we identify the core idea, the problem it solves and what the viewer should understand by the end.', alt: 'Blue and pink cut-paper shapes and gray clouds rise above a person resting their chin on one hand.' },
-  { title: 'Shape', file: 'approach-shape', copy: 'I build the story through script, storyboard and visual direction. We decide what to show, what to say and how each moment leads to the next.', alt: 'Three story frames progress from a wireframe sketch to a finished composition.' },
-  { title: 'Bring to life', file: 'approach-bring-to-life-v2', copy: 'Animation, editing, music and sound bring the story together. I refine the pacing and details so the finished film feels clear, cohesive and true to your product.', alt: 'A red cube follows a looping motion path with keyframes and ghosted rotation poses.' },
+  { title: 'Shape', file: 'approach-shape-pencil-watch', square: true, copy: 'I build the story through script, storyboard and visual direction. We decide what to show, what to say and how each moment leads to the next.', alt: 'A grayscale hand wearing a black Apple Watch holds a white Apple Pencil against torn blue and pink paper.' },
+  { title: 'Bring to life', file: 'approach-bring-to-life-command-m', square: true, copy: 'Animation, editing, music and sound bring the story together. I refine the pacing and details so the finished film feels clear, cohesive and true to your product.', alt: 'A grayscale hand presses black MacBook Command and M keys over a hot-pink starburst and torn sky-blue paper.' },
 ];
 const services = [
   { title: 'Explainers', type: 'VIDEO FORMAT', file: 'capability-explainers.webp', copy: 'Make the core idea easy to follow. I turn SaaS features and product concepts into a visual story that explains what your product does and why it matters to the viewer.', alt: 'A product idea becomes clear through three connected glass story frames.' },
@@ -71,7 +71,7 @@ function Opening({ reduced, onContact }: { reduced: boolean; onContact: () => vo
       promise.style.visibility = opening > .35 && opening < .82 ? 'visible' : 'hidden';
       shade.style.opacity = String(pose.shade);
       portal.style.visibility = pose.portalVisible ? 'visible' : 'hidden';
-      portal.style.transform = `scale(${pose.portalScale})`;
+      portal.style.clipPath = `inset(${(1 - pose.portalReveal) * 50}%)`;
       portalCopy.style.opacity = String(pose.portalCopy);
       portalCopy.style.pointerEvents = pose.portalInteractive ? 'auto' : 'none';
       portalCopy.inert = !pose.portalInteractive;
@@ -95,6 +95,7 @@ function Opening({ reduced, onContact }: { reduced: boolean; onContact: () => vo
       puzzle?.removeEventListener('seeked', seekPuzzle);
       tween.scrollTrigger?.kill(); tween.kill();
       intro.inert = false; portalCopy.inert = false;
+      portal.style.clipPath = '';
       for (const el of [intro, promise, shade, portal, portalCopy, cue, glow]) { el.style.opacity = ''; el.style.visibility = ''; el.style.transform = ''; el.style.pointerEvents = ''; }
     };
   }, [reduced, replay]);
@@ -133,8 +134,11 @@ function Approach({ reduced, onContact }: { reduced: boolean; onContact: () => v
       section.dataset.progress = p.toFixed(4);
       approachAt(p).forEach((pose, i) => {
         backgrounds[i].style.opacity = String(pose.backgroundOpacity);
-        images[i].style.transform = `scale(${pose.imageScale})`;
-        images[i].style.visibility = pose.imageVisible ? 'visible' : 'hidden';
+        backgrounds[i].style.transform = `translateY(${pose.backgroundY}svh)`;
+        const image = images[i];
+        image.style.clipPath = `inset(${(1 - pose.imageReveal) * 50}%)`;
+        image.style.opacity = String(pose.imageOpacity);
+        image.style.visibility = pose.imageReveal > 0 && pose.imageOpacity > 0 ? 'visible' : 'hidden';
         copies[i].style.transform = `translateY(${pose.copyY}svh)`;
         copies[i].style.opacity = String(pose.copyOpacity);
         copies[i].style.visibility = pose.copyOpacity > .001 ? 'visible' : 'hidden';
@@ -143,11 +147,16 @@ function Approach({ reduced, onContact }: { reduced: boolean; onContact: () => v
       });
     };
     const playhead = { p: 0 };
+    const entry = gsap.fromTo(section, { '--approach-entry-offset': 1 }, {
+      '--approach-entry-offset': 0,
+      ease: 'none',
+      scrollTrigger: { trigger: section, start: 'top bottom', end: 'top top', scrub: true },
+    });
     const tween = gsap.to(playhead, { p: 1, ease: 'none', onUpdate: () => render(playhead.p), scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: .65, invalidateOnRefresh: true } });
     render(0);
-    return () => { tween.scrollTrigger?.kill(); tween.kill(); };
+    return () => { entry.scrollTrigger?.kill(); entry.kill(); tween.scrollTrigger?.kill(); tween.kill(); };
   }, [reduced]);
-  if (reduced) return <div id="approach" className="approach-chapters">{approach.map((item, i) => <section className="approach-chapter" key={item.title} aria-labelledby={`approach-${i}`}><img className="approach-background" src={`${A}${item.file}.webp`} alt="" loading="lazy" /><div className="chapter-inner"><figure className="approach-foreground"><img src={`${A}${item.file}.webp`} alt={item.alt} loading="lazy" /></figure><div className="chapter-copy"><p className="micro chapter-number">0{i + 1} / 03</p><h3 id={`approach-${i}`}>{item.title}</h3><p>{item.copy}</p><TextLink primary onClick={onContact}>Talk through your idea</TextLink></div></div></section>)}</div>;
+  if (reduced) return <div id="approach" className="approach-chapters">{approach.map((item, i) => <section className="approach-chapter" key={item.title} aria-labelledby={`approach-${i}`}><img className="approach-background" src={`${A}${item.file}.webp`} alt="" loading="lazy" /><div className={item.square ? 'chapter-inner chapter-inner--square' : 'chapter-inner'}><figure className="approach-foreground"><img src={`${A}${item.file}.webp`} alt={item.alt} loading="lazy" /></figure><div className="chapter-copy"><p className="micro chapter-number">0{i + 1} / 03</p><h3 id={`approach-${i}`}>{item.title}</h3><p>{item.copy}</p><TextLink primary onClick={onContact}>Talk through your idea</TextLink></div></div></section>)}</div>;
   return <div id="approach" className="approach-motion" ref={root} aria-label="How I approach your project">
     <div className="approach-stage">
       <div className="chapter-backdrops" aria-hidden="true">{approach.map(item => <img className="chapter-backdrop" key={item.file} src={`${A}${item.file}.webp`} alt="" />)}</div>

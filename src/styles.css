@@ -279,8 +279,7 @@ section[id],div[id]{
   position:absolute;
   inset:0;
   visibility:hidden;
-  transform:scale(0);
-  transform-origin:center;
+  clip-path:inset(50%);
   background:#10384e
 }
 .portal-film{
@@ -993,7 +992,7 @@ select{
 .static-story .approach-portal{
   position:relative;
   height:100svh;
-  transform:none;
+  clip-path:none;
   visibility:visible
 }
 .static-story .portal-copy{
@@ -1716,6 +1715,7 @@ select{
 }
 /* Shared scroll stage: the viewport holds while its image layers and copy change. */
 .approach-motion{
+  --approach-entry-offset:0;
   height:500svh;
   position:relative;
   background:var(--bg)
@@ -1735,13 +1735,14 @@ select{
 }
 .chapter-backdrop{
   position:absolute;
-  inset:-8%;
+  inset:-22% -8%;
   width:116%;
-  height:116%;
+  height:144%;
   max-width:none;
   object-fit:cover;
   filter:blur(22px) brightness(.34);
-  will-change:opacity
+  translate:0 calc(var(--approach-entry-offset) * -20svh);
+  will-change:transform,opacity
 }
 .chapter-backdrop:not(:first-child){
   opacity:0
@@ -1757,19 +1758,20 @@ select{
   max-width:430px;
   aspect-ratio:2/3;
   max-height:72svh;
-  justify-self:center
+  justify-self:center;
+  translate:0 calc(var(--approach-entry-offset) * 12svh)
 }
 .chapter-image-layer{
   position:absolute;
   inset:0;
   margin:0;
-  transform-origin:50% 50%;
-  will-change:transform
+  will-change:clip-path,opacity
 }
 .chapter-image-layer--square{
-  width:min(100%, 72svh);
+  inset:50% auto auto 50%;
+  width:min(470px, 42vw, 72svh);
   aspect-ratio:1;
-  margin:auto
+  translate:-50% -50%
 }
 .chapter-image-layer:not(:first-child){
   visibility:hidden
@@ -1784,7 +1786,8 @@ select{
   height:440px;
   width:100%;
   max-width:390px;
-  align-self:center
+  align-self:center;
+  translate:0 calc(var(--approach-entry-offset) * 31svh)
 }
 .chapter-motion-copy{
   position:absolute;
@@ -1795,6 +1798,25 @@ select{
 .chapter-motion-copy:not(:first-child){
   opacity:0;
   visibility:hidden
+}
+@media(min-width:651px){
+  .motion-chapter-inner,.chapter-inner--square{
+    grid-template-columns:repeat(2, minmax(0,1fr));
+    gap:0;
+    max-width:none;
+    padding-inline:0
+  }
+  .motion-chapter-inner .chapter-copy-stack,.chapter-inner--square .chapter-copy{
+    --copy-gutter:clamp(24px, 3.5vw, 64px);
+    margin-inline-start:var(--copy-gutter);
+    width:calc(100% - var(--copy-gutter) - 4vw)
+  }
+  .motion-chapter-inner .chapter-image-stack{
+    translate:0 calc(var(--approach-entry-offset) * 12svh - 30px)
+  }
+  .chapter-inner--square .approach-foreground{
+    max-width:min(470px, 42vw, 72svh)
+  }
 }
 @media(max-width:1000px) and (min-width:651px){
   .chapter-copy-stack{
@@ -1823,17 +1845,18 @@ select{
     align-self:center
   }
   .chapter-image-layer--square{
-    left:50%;
-    right:auto;
     width:auto;
-    height:min(100%, 70vw);
-    translate:-50% 0
+    height:min(calc(100% + 2svh), 70vw)
+  }
+  .chapter-inner--square .approach-foreground{
+    width:70%
   }
   .chapter-copy-stack{
     flex:none;
     height:310px;
     max-width:none;
-    width:100%
+    width:100%;
+    clip-path:inset(0 -8vw)
   }
   .chapter-motion-copy h3{
     font-size:16vw;

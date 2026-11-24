@@ -27,10 +27,10 @@ test('headlines have distinct reading beats and contact controls wait for full r
   }
   assert.equal(studioAt(.6 * OPENING_PORTION).promiseOpacity, 1);
   assert.equal(studioAt(0).portalVisible, false);
-  assert.equal(studioAt(PORTAL_REVEAL_START).portalScale, 0);
-  assert.ok(studioAt(PORTAL_REVEAL_START + .01).portalScale > 0 && studioAt(PORTAL_REVEAL_START + .01).portalScale < .05);
-  assert.equal(studioAt(PORTAL_REVEAL_END).portalScale, 1);
-  assert.equal(studioAt(1).portalScale, 1);
+  assert.equal(studioAt(PORTAL_REVEAL_START).portalReveal, 0);
+  assert.ok(studioAt(PORTAL_REVEAL_START + .01).portalReveal > 0 && studioAt(PORTAL_REVEAL_START + .01).portalReveal < .05);
+  assert.equal(studioAt(PORTAL_REVEAL_END).portalReveal, 1);
+  assert.equal(studioAt(1).portalReveal, 1);
 });
 test('short media cannot cause an out-of-range video seek', () => {
   for (const duration of [1, 3, 5, 15]) {
@@ -51,15 +51,15 @@ test('scroll movement advances the film immediately and the return finishes befo
   assert.equal(studioAt(.84 * OPENING_PORTION).glowOpacity, 0);
 });
 
-test('the puzzle assembles during the reveal and the hands withdraw at full scale', () => {
+test('the puzzle assembles during the reveal and the hands withdraw after it opens fully', () => {
   const growing = studioAt((PORTAL_REVEAL_START + PORTAL_REVEAL_END) / 2);
   const lock = studioAt(PORTAL_REVEAL_END);
   const withdrawing = studioAt((PORTAL_REVEAL_END + PORTAL_FILM_END) / 2);
   assert.equal(studioAt(PORTAL_REVEAL_START).puzzleTime, 0);
-  assert.ok(growing.portalScale > 0 && growing.portalScale < 1);
+  assert.ok(growing.portalReveal > 0 && growing.portalReveal < 1);
   assert.ok(growing.puzzleTime > 0 && growing.puzzleTime < lock.puzzleTime);
   assert.equal(lock.puzzleTime, 3);
-  assert.equal(withdrawing.portalScale, 1);
+  assert.equal(withdrawing.portalReveal, 1);
   assert.ok(withdrawing.puzzleTime > lock.puzzleTime);
   assert.equal(studioAt(PORTAL_FILM_END).puzzleTime, studioAt(1).puzzleTime);
 });

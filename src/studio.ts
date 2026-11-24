@@ -24,7 +24,7 @@ export function studioAt(progress: number, openingDuration = 10, puzzleDuration 
     promiseOpacity: ease(range(opening, .39, .51)) * (1 - ease(range(opening, .73, .81))),
     shade: .1 + ease(range(opening, .32, .54)) * .57,
     portalVisible: p >= PORTAL_REVEAL_START,
-    portalScale: ease(assembly),
+    portalReveal: ease(assembly),
     portalCopy: ease(range(p, .8, PORTAL_REVEAL_END)),
     portalInteractive: p >= PORTAL_REVEAL_END,
   };
