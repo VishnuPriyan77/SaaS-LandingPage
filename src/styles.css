@@ -169,7 +169,7 @@ section[id],div[id]{
   transform-origin:left
 }
 .hero-runway{
-  height:620svh;
+  height:960svh;
   position:relative
 }
 .hero-stage{
@@ -1140,9 +1140,6 @@ select{
   }
   .menu-trigger svg{
     width:26px
-  }
-  .hero-runway{
-    height:480svh
   }
   .hero-intro h1{
     top:18%;
@@ -2425,7 +2422,6 @@ a:not(.wordmark):not(.footer-name):not(.btn-primary):hover{
 }
 
 /* The AE film is scroll-seeked; these light fields keep an independent loop clock. */
-.hero-runway{height:700svh}
 .hero-stage{background:linear-gradient(120deg,#078cc9,#06b9db)}
 .hero-intro{opacity:1;transition:none}
 .ambient-glow{position:absolute;inset:-12%;pointer-events:none;overflow:hidden;opacity:.24;mix-blend-mode:screen}
@@ -2435,7 +2431,7 @@ a:not(.wordmark):not(.footer-name):not(.btn-primary):hover{
 @keyframes ambient-pink{0%,100%{transform:translate(-5%,8%) rotate(-12deg) scale(.95)}50%{transform:translate(18%,-12%) rotate(9deg) scale(1.12)}}
 @keyframes ambient-cyan{0%,100%{transform:translate(8%,-5%) scale(1.07)}50%{transform:translate(-15%,12%) scale(.9)}}
 .static-story.hero-runway{height:auto}
-@media(max-width:650px){.hero-runway{height:700svh}.hero-film{object-fit:contain;object-position:center}.ambient-glow span{filter:blur(38px)}}
+@media(max-width:650px){.hero-film{object-fit:contain;object-position:center}.ambient-glow span{filter:blur(38px)}}
 @media(prefers-reduced-motion:reduce){.ambient-glow{display:none}}
 .hero-intro h1{text-shadow:0 2px 4px rgba(9,43,115,.38),0 7px 28px rgba(9,43,115,.48)}
 

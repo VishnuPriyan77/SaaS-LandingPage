@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { studioAt } from '../src/studio.ts';
+import { OPENING_PORTION, PORTAL_FILM_END, PORTAL_REVEAL_END, PORTAL_REVEAL_START, studioAt } from '../src/studio.ts';
 
 test('the scroll film begins at frame zero and stays inside decoded media bounds', () => {
   const duration = 10;
@@ -12,10 +12,10 @@ test('the scroll film begins at frame zero and stays inside decoded media bounds
     assert.ok(pose.videoTime >= 0 && pose.videoTime < duration);
     previous = pose.videoTime;
   }
-  assert.equal(studioAt(.9, duration).videoTime, studioAt(1, duration).videoTime);
+  assert.equal(studioAt(.9 * OPENING_PORTION, duration).videoTime, studioAt(1, duration).videoTime);
 });
 test('reversing the scroll reproduces the exact media and video reveal pose', () => {
-  const positions = [0, .01, .15, .32, .45, .65, .76, .84, .97, 1];
+  const positions = [0, .01, .15, .32, .45, PORTAL_REVEAL_START, .76, PORTAL_REVEAL_END, .92, PORTAL_FILM_END, 1];
   const forward = positions.map(p => studioAt(p));
   for (let i = positions.length - 1; i >= 0; i--) assert.deepEqual(studioAt(positions[i]), forward[i]);
 });
@@ -25,27 +25,41 @@ test('headlines have distinct reading beats and contact controls wait for full r
     assert.ok(!(pose.introOpacity > 0 && pose.promiseOpacity > 0));
     if (pose.portalInteractive) assert.equal(pose.portalCopy, 1);
   }
-  assert.equal(studioAt(.6).promiseOpacity, 1);
+  assert.equal(studioAt(.6 * OPENING_PORTION).promiseOpacity, 1);
   assert.equal(studioAt(0).portalVisible, false);
-  assert.equal(studioAt(.91).portalScale, 0);
-  assert.ok(studioAt(.92).portalScale > 0 && studioAt(.92).portalScale < .05);
-  assert.equal(studioAt(.995).portalScale, 1);
+  assert.equal(studioAt(PORTAL_REVEAL_START).portalScale, 0);
+  assert.ok(studioAt(PORTAL_REVEAL_START + .01).portalScale > 0 && studioAt(PORTAL_REVEAL_START + .01).portalScale < .05);
+  assert.equal(studioAt(PORTAL_REVEAL_END).portalScale, 1);
   assert.equal(studioAt(1).portalScale, 1);
 });
 test('short media cannot cause an out-of-range video seek', () => {
   for (const duration of [1, 3, 5, 15]) {
     for (const p of [-1, 0, .4, 1, 2]) {
-      const time = studioAt(p, duration).videoTime;
-      assert.ok(time >= 0 && time < duration);
+      const { videoTime, puzzleTime } = studioAt(p, duration, duration);
+      assert.ok(videoTime >= 0 && videoTime < duration);
+      assert.ok(puzzleTime >= 0 && puzzleTime < duration);
     }
   }
 });
 
 test('scroll movement advances the film immediately and the return finishes before the portal covers it', () => {
   assert.ok(studioAt(.001).videoTime > 0);
-  assert.ok(studioAt(.01).videoTime < .12);
-  assert.equal(studioAt(.9).portalVisible, false);
-  assert.equal(studioAt(.9).videoTime, studioAt(1).videoTime);
+  assert.ok(studioAt(.01 * OPENING_PORTION).videoTime < .12);
+  assert.equal(studioAt(.9 * OPENING_PORTION).portalVisible, false);
+  assert.equal(studioAt(.9 * OPENING_PORTION).videoTime, studioAt(1).videoTime);
   assert.equal(studioAt(0).glowOpacity, .24);
-  assert.equal(studioAt(.84).glowOpacity, 0);
+  assert.equal(studioAt(.84 * OPENING_PORTION).glowOpacity, 0);
+});
+
+test('the puzzle assembles during the reveal and the hands withdraw at full scale', () => {
+  const growing = studioAt((PORTAL_REVEAL_START + PORTAL_REVEAL_END) / 2);
+  const lock = studioAt(PORTAL_REVEAL_END);
+  const withdrawing = studioAt((PORTAL_REVEAL_END + PORTAL_FILM_END) / 2);
+  assert.equal(studioAt(PORTAL_REVEAL_START).puzzleTime, 0);
+  assert.ok(growing.portalScale > 0 && growing.portalScale < 1);
+  assert.ok(growing.puzzleTime > 0 && growing.puzzleTime < lock.puzzleTime);
+  assert.equal(lock.puzzleTime, 3);
+  assert.equal(withdrawing.portalScale, 1);
+  assert.ok(withdrawing.puzzleTime > lock.puzzleTime);
+  assert.equal(studioAt(PORTAL_FILM_END).puzzleTime, studioAt(1).puzzleTime);
 });

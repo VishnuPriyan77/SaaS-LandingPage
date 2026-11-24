@@ -3,7 +3,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDown, ArrowUp, ArrowUpRight, Check, Copy, EnvelopeSimple, LinkedinLogo, List, Play, X } from '@phosphor-icons/react';
 import '@fontsource-variable/manrope';
-import { PORTAL_REVEAL_END, range, studioAt } from './studio';
+import { OPENING_PORTION, PORTAL_REVEAL_END, range, studioAt } from './studio';
 import { EMAIL, enquiryDraft } from './enquiry';
 import { approachAt } from './approach-motion';
 
@@ -41,68 +41,58 @@ function Opening({ reduced, onContact }: { reduced: boolean; onContact: () => vo
   const [replay, setReplay] = useState(0);
   useLayoutEffect(() => {
     if (reduced) return;
-    const section = root.current!, film = video.current;
-    if (!film) return;
+    const section = root.current!, film = video.current, puzzle = puzzleVideo.current;
     const node = (selector: string) => section.querySelector<HTMLElement>(selector)!;
     const intro = node('.hero-intro'), promise = node('.promise'), shade = node('.film-shade'), portal = node('.approach-portal'), portalCopy = node('.portal-copy'), cue = node('.hero-bottom'), glow = node('.ambient-glow');
-    let disposed = false, progress = 0, desired = 0;
-    let stageVisible = false, portalReady = false, puzzleActive = false;
-    const syncPuzzle = () => {
-      const puzzle = puzzleVideo.current;
-      const active = stageVisible && portalReady;
-      if (!puzzle || active === puzzleActive) return;
-      puzzleActive = active;
-      if (!active) puzzle.pause();
-      else if (!puzzle.ended) void puzzle.play().catch((error: DOMException) => {
-        if (!disposed && puzzleActive && error.name !== 'AbortError') setPuzzleFailed(true);
-      });
+    let disposed = false, progress = 0, desired = 0, puzzleDesired = 0;
+    const seek = (media: HTMLVideoElement | null, time: number) => {
+      if (disposed || !media || media.readyState < 1 || media.seeking) return;
+      if (Math.abs(media.currentTime - time) > .01) media.currentTime = time;
     };
-    const stageObserver = new IntersectionObserver(([entry]) => {
-      stageVisible = entry.isIntersecting && entry.intersectionRatio >= .2;
-      syncPuzzle();
-    }, { threshold: .2 });
-    stageObserver.observe(node('.hero-stage'));
-    const seek = () => {
-      if (disposed || film.readyState < 1 || film.seeking) return;
-      if (Math.abs(film.currentTime - desired) > .01) film.currentTime = desired;
-    };
+    const seekOpening = () => seek(film, desired);
+    const seekPuzzle = () => seek(puzzle, puzzleDesired);
     const render = (p: number) => {
       if (disposed) return;
       progress = p; section.dataset.progress = p.toFixed(4);
-      const pose = studioAt(p, Number.isFinite(film.duration) ? film.duration : 10);
-      film.pause();
-      desired = pose.videoTime; seek();
+      const pose = studioAt(p, film?.duration, puzzle?.duration);
+      const opening = pose.openingProgress;
+      desired = pose.videoTime;
+      puzzleDesired = pose.puzzleTime;
+      seekOpening();
+      seekPuzzle();
       glow.style.opacity = String(pose.glowOpacity);
       section.dataset.videoTarget = desired.toFixed(4);
+      section.dataset.puzzleTarget = puzzleDesired.toFixed(4);
       intro.style.opacity = String(pose.introOpacity);
-      intro.style.transform = `translateY(${-range(p, 0, .28) * 35}px)`;
-      intro.style.visibility = p > .3 ? 'hidden' : 'visible';
+      intro.style.transform = `translateY(${-range(opening, 0, .28) * 35}px)`;
+      intro.style.visibility = opening > .3 ? 'hidden' : 'visible';
       intro.inert = pose.introOpacity < .95;
       promise.style.opacity = String(pose.promiseOpacity);
-      promise.style.visibility = p > .35 && p < .82 ? 'visible' : 'hidden';
+      promise.style.visibility = opening > .35 && opening < .82 ? 'visible' : 'hidden';
       shade.style.opacity = String(pose.shade);
       portal.style.visibility = pose.portalVisible ? 'visible' : 'hidden';
       portal.style.transform = `scale(${pose.portalScale})`;
       portalCopy.style.opacity = String(pose.portalCopy);
       portalCopy.style.pointerEvents = pose.portalInteractive ? 'auto' : 'none';
       portalCopy.inert = !pose.portalInteractive;
-      portalReady = pose.portalScale >= .999;
-      syncPuzzle();
-      const puzzle = puzzleVideo.current;
-      if (pose.portalScale === 0 && puzzle && puzzle.currentTime > 0) puzzle.currentTime = 0;
-      cue.style.opacity = String(1 - range(p, .15, .24)); cue.style.visibility = p > .25 ? 'hidden' : 'visible';
+      cue.style.opacity = String(1 - range(opening, .15, .24)); cue.style.visibility = opening > .25 ? 'hidden' : 'visible';
     };
-    const start = () => { if (!disposed) render(progress); };
-    const error = () => { setFailed(true); render(progress); };
-    film.addEventListener('loadedmetadata', start); film.addEventListener('seeked', seek); film.addEventListener('error', error);
+    const updateDurations = () => render(progress);
+    film?.pause();
+    puzzle?.pause();
+    film?.addEventListener('loadedmetadata', updateDurations);
+    film?.addEventListener('seeked', seekOpening);
+    puzzle?.addEventListener('loadedmetadata', updateDurations);
+    puzzle?.addEventListener('seeked', seekPuzzle);
     const playhead = { p: 0 };
     const tween = gsap.to(playhead, { p: 1, ease: 'none', onUpdate: () => render(playhead.p), scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: .25, invalidateOnRefresh: true } });
-    render(0); if (film.readyState >= 1) start();
+    render(tween.scrollTrigger?.progress ?? 0);
     return () => {
-      disposed = true; film.pause();
-      stageObserver.disconnect();
-      puzzleVideo.current?.pause();
-      film.removeEventListener('loadedmetadata', start); film.removeEventListener('seeked', seek); film.removeEventListener('error', error);
+      disposed = true;
+      film?.removeEventListener('loadedmetadata', updateDurations);
+      film?.removeEventListener('seeked', seekOpening);
+      puzzle?.removeEventListener('loadedmetadata', updateDurations);
+      puzzle?.removeEventListener('seeked', seekPuzzle);
       tween.scrollTrigger?.kill(); tween.kill();
       intro.inert = false; portalCopy.inert = false;
       for (const el of [intro, promise, shade, portal, portalCopy, cue, glow]) { el.style.opacity = ''; el.style.visibility = ''; el.style.transform = ''; el.style.pointerEvents = ''; }
@@ -110,11 +100,11 @@ function Opening({ reduced, onContact }: { reduced: boolean; onContact: () => vo
   }, [reduced, replay]);
   return <section className={`hero-runway ${reduced ? 'static-story' : ''}`} ref={root} aria-label="Introduction and creative approach">
     <div className="hero-stage">
-      {reduced || failed ? <img className="hero-film" src={OPENING_POSTER} alt="A luminous pink and cream cursor with a navy centre behind blue fluted glass." /> : <video ref={video} className="hero-film" src={OPENING} poster={OPENING_POSTER} muted playsInline preload="auto" aria-label="Scroll-controlled cursor moving through luminous blue fluted glass" />}
+      {reduced || failed ? <img className="hero-film" src={OPENING_POSTER} alt="A luminous pink and cream cursor with a navy centre behind blue fluted glass." /> : <video ref={video} className="hero-film" src={OPENING} poster={OPENING_POSTER} muted playsInline preload="auto" aria-label="Scroll-controlled cursor moving through luminous blue fluted glass" onError={() => setFailed(true)} />}
       {!reduced && <div className="ambient-glow" aria-hidden="true"><span className="ambient-glow-pink" /><span className="ambient-glow-cyan" /></div>}
       <div className="film-shade" aria-hidden="true" />
       <div className="hero-intro"><h1>Your story.<br />In motion.</h1><div className="hero-description"><p>SaaS explainers, product demos and launch films.</p><button className="btn-primary hero-contact" onClick={onContact}>Start a project <ArrowUpRight size={17} /></button></div></div>
-      <div className="hero-bottom"><a className="micro scroll-cue" href="#approach" onClick={e => { e.preventDefault(); const el = root.current!; window.scrollTo({ top: reduced ? el.offsetTop + el.offsetHeight : el.offsetTop + (el.offsetHeight - innerHeight) * .45, behavior: reduced ? 'auto' : 'smooth' }); }}><ArrowDown size={15} /> Scroll to explore</a>{!reduced && <button className="micro replay-intro" onClick={() => { window.scrollTo({ top: 0, behavior: 'auto' }); setReplay(n => n + 1); }}><Play size={11} /> Restart scene</button>}<span className="micro hero-index">01 — Introduction</span></div>
+      <div className="hero-bottom"><a className="micro scroll-cue" href="#approach" onClick={e => { e.preventDefault(); const el = root.current!; window.scrollTo({ top: reduced ? el.offsetTop + el.offsetHeight : el.offsetTop + (el.offsetHeight - innerHeight) * .45 * OPENING_PORTION, behavior: reduced ? 'auto' : 'smooth' }); }}><ArrowDown size={15} /> Scroll to explore</a>{!reduced && <button className="micro replay-intro" onClick={() => { window.scrollTo({ top: 0, behavior: 'auto' }); setReplay(n => n + 1); }}><Play size={11} /> Restart scene</button>}<span className="micro hero-index">01 — Introduction</span></div>
       <div className="promise"><span className="micro">THE IDEA BEHIND THE WORK</span><h2>I find the story<br />in your product.<br /><span>Then bring it to life.</span></h2></div>
       <div className="approach-portal">
         {reduced || puzzleFailed
