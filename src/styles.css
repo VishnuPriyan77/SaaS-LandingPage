@@ -516,6 +516,11 @@ section[id],div[id]{
   height:100%;
   object-fit:contain
 }
+.service-media.widescreen-media{
+  height:auto;
+  max-height:none;
+  aspect-ratio:16/9
+}
 .service-media.wide-media{
   background:var(--bg)
 }

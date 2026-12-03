@@ -59,15 +59,15 @@
       "runtimeFile": "craft-detail.webp"
     },
     {
-      "file": "capability-explainers.png",
+      "file": "capability-explainers-dashboard.webp",
       "slot": "Explainers",
-      "source": "generated",
-      "layout": "portrait",
-      "note": "Three-scene conceptual explanation; no client association.",
-      "width": 1122,
-      "height": 1402,
-      "bytes": 1677157,
-      "runtimeFile": "capability-explainers.webp"
+      "source": "generated from the supplied references",
+      "layout": "wide",
+      "note": "Emerald workspace dashboard concept.",
+      "width": 1664,
+      "height": 936,
+      "bytes": 98544,
+      "runtimeFile": "capability-explainers-dashboard.webp"
     },
     {
       "file": "capability-product-demos.jpg",
