@@ -30,6 +30,75 @@ function TextLink({ children, onClick, primary = false }: { children: React.Reac
   return <button className={`text-link ${primary ? 'btn-primary' : 'btn-ghost'}`} onClick={onClick}><span>{children}</span><ArrowUpRight size={16} /></button>;
 }
 
+function VideoFormats({ reduced, onContact }: { reduced: boolean; onContact: () => void }) {
+  const root = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    if (reduced || !root.current || !stage.current) return;
+    const list = root.current;
+    const imageStage = stage.current;
+    const rows = [...list.querySelectorAll('.service-section')];
+    const layers = [...imageStage.querySelectorAll<HTMLElement>('.service-image-layer')];
+    const media = gsap.matchMedia();
+
+    media.add('(min-width: 851px) and (min-aspect-ratio: 4/3)', () => {
+      const render = () => {
+        const frame = imageStage.getBoundingClientRect();
+        const rowBounds = rows.map(row => row.getBoundingClientRect());
+
+        rowBounds.forEach((row, i) => {
+          const layer = layers[i];
+          const visible = row.top < frame.bottom && row.bottom > frame.top;
+          layer.style.visibility = visible ? 'visible' : 'hidden';
+          if (!visible) return;
+
+          // Follow the row boundaries while the image stays in the sticky stage.
+          const top = Math.max(0, row.top - frame.top);
+          const bottom = Math.max(0, frame.bottom - row.bottom - 1);
+          const progress = range(frame.height - row.top, 0, frame.height + row.height);
+          layer.style.clipPath = `inset(${top}px 0 ${bottom}px)`;
+          layer.style.setProperty('--service-image-scale', String(1.24 - .24 * progress));
+        });
+      };
+
+      const trigger = ScrollTrigger.create({
+        trigger: list,
+        start: 'top bottom',
+        end: 'bottom top',
+        onUpdate: render,
+        onRefresh: render,
+      });
+      render();
+      return () => trigger.kill();
+    });
+
+    return () => media.revert();
+  }, [reduced]);
+
+  return <div className={`services-list container${reduced ? '' : ' services-list--scroll'}`} ref={root}>
+    <div className="service-rows">
+      {services.map((service, i) => <section className="service-section" key={service.title}>
+        <div className="service-copy">
+          <div className="service-topline micro"><span>VIDEO FORMAT</span><span>{String(i + 1).padStart(2, '0')} / {String(services.length).padStart(2, '0')}</span></div>
+          <h3>{service.title}</h3>
+          <p>{service.copy}</p>
+          <TextLink onClick={onContact}>Discuss your project</TextLink>
+        </div>
+        <figure className={`service-media ${service.mediaClass}`}>
+          <img src={`${A}${service.file}`} alt={service.alt} loading="lazy" />
+          {service.credit && <figcaption className="micro">{service.credit}</figcaption>}
+        </figure>
+      </section>)}
+    </div>
+    {!reduced && <div className="services-stage" ref={stage} aria-hidden="true">
+      {services.map(service => <div className="service-image-layer" key={service.file}>
+        <img src={`${A}${service.file}`} alt="" loading="lazy" />
+      </div>)}
+    </div>}
+  </div>;
+}
+
 function Opening({ reduced, onContact }: { reduced: boolean; onContact: () => void }) {
   const root = useRef<HTMLElement>(null);
   const video = useRef<HTMLVideoElement>(null);
@@ -176,7 +245,6 @@ export function App() {
   useLayoutEffect(() => {
     const context = gsap.context(() => {
       if (!reduced) {
-        gsap.utils.toArray<HTMLElement>('.reveal-copy').forEach(el => gsap.fromTo(el, { y: 45, opacity: .15 }, { y: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top 90%', end: 'top 58%', scrub: .5 } }));
         gsap.utils.toArray<HTMLElement>('.craft-words span').forEach((el, i) => gsap.fromTo(el, { opacity: .22 }, { opacity: 1, ease: 'none', scrollTrigger: { trigger: '.craft-section', start: `top ${70 - i * 14}%`, end: `top ${38 - i * 14}%`, scrub: .5 } }));
       }
       gsap.to('.page-progress-fill', { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: reduced ? true : .2 } });
@@ -207,7 +275,7 @@ export function App() {
     <main id="top"><Opening reduced={reduced} onContact={contact} />
       <Approach reduced={reduced} onContact={contact} />
       <section className="craft-section container" id="services"><div className="craft-copy"><p className="micro">02 / WHAT I CAN HELP WITH</p><h2 className="craft-words"><span>A clear story.</span><span>A considered frame.</span><span>A reason for every move.</span></h2><p className="body-copy">I create motion that helps people follow your product’s story. From the first script to the final sound mix, I shape the details around what your audience needs to understand.</p><TextLink primary onClick={contact}>Tell me about your project</TextLink></div><img className="craft-image" src={`${A}craft-detail.webp`} alt="A precise glass corner with a red alignment point, illustrating attention to detail." loading="lazy" /></section>
-      <div className="services-list container">{services.map((service, i) => <section className="service-section" key={service.title}><div className="service-copy reveal-copy"><div className="service-topline micro"><span>VIDEO FORMAT</span><span>{String(i + 1).padStart(2, '0')} / {String(services.length).padStart(2, '0')}</span></div><h3>{service.title}</h3><p>{service.copy}</p><TextLink onClick={contact}>Discuss your project</TextLink></div><figure className={`service-media ${service.mediaClass ?? ''}`}><img src={`${A}${service.file}`} alt={service.alt} loading="lazy" />{service.credit && <figcaption className="micro">{service.credit}</figcaption>}</figure></section>)}</div>
+      <VideoFormats reduced={reduced} onContact={contact} />
       <section className="work-section container" id="work"><div className="section-heading"><p className="micro">03 / SELECTED WORK</p><span className="micro">A CLIENT FILM. A PERSONAL EXPLORATION.</span></div><article className="work-feature ofacto"><img src={`${A}work-ofacto.jpg`} alt="Ofacto Labs VEX 0.5 product reveal." loading="lazy" /><div className="work-caption"><p className="micro">CLIENT WORK / PILOT PROGRAMME LAUNCH</p><h2>Ofacto Labs</h2><p>A client launch film, from script and storyboard through<br className="desktop-break" /> animation, editing, music and sound.</p><button className="outline-button btn-ghost" onClick={() => setModal('ofacto')}><Play size={13} weight="fill" /> Watch the launch film <span>01:04</span></button></div></article><article className="work-feature personal"><img src={`${A}work-personal-showcase-v2.jpg`} alt="Purple glasslike mascot from Vishnu’s personal SaaS motion showcase." loading="lazy" /><div className="work-caption"><p className="micro">SELF-INITIATED WORK / PERSONAL MOTION SHOWCASE</p><h2>Your story in motion</h2><p>An exploration of SaaS storytelling,<br className="desktop-break" /> interface animation and visual rhythm.</p><button className="outline-button btn-ghost" onClick={() => setModal('reel')}><Play size={13} weight="fill" /> Watch the showcase <span>00:35</span></button><small>Silent preview</small></div></article></section>
       <section className="closing" id="contact"><img src={`${A}studio-settled.webp`} alt="The three glass displays return in the dark motion studio." loading="lazy" /><div className="closing-copy"><p className="micro">HAVE A PRODUCT IN MIND?</p><h2>Let’s make it<br />understood.</h2><button className="outline-button btn-primary" onClick={contact}>Tell me about your project <ArrowUpRight size={17} /></button></div></section>
     </main>
