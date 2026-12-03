@@ -537,47 +537,6 @@ section[id],div[id]{
   font-size:12px;
   letter-spacing:.14em
 }
-.bridge{
-  position:relative;
-  overflow:hidden;
-  min-height:160svh;
-  text-align:center;
-  padding:110px 0 90px;
-  display:flex;
-  align-items:center;
-  flex-direction:column
-}
-.bridge>.micro{
-  color:var(--text-muted)
-}
-.bridge-first{
-  font-size:clamp(105px,19vw,330px);
-  line-height:1;
-  margin-top:48px;
-  z-index:2
-}
-.bridge-art{
-  width:100%;
-  margin-top:-3%;
-  max-height:85svh;
-  object-fit:contain;
-  position:relative
-}
-.bridge-ending{
-  position:relative;
-  margin-top:-2%;
-  z-index:2
-}
-.bridge-ending h2{
-  font-size:clamp(68px,9vw,155px);
-  line-height:1
-}
-.bridge-ending p{
-  font-size:12px;
-  line-height:1.8;
-  color:var(--text-muted);
-  margin-top:28px
-}
 .work-section{
   padding:0 3.5%
 }
@@ -1011,7 +970,7 @@ select{
 .reduced-motion .craft-words span{
   opacity:1!important
 }
-.reduced-motion .approach-foreground,.reduced-motion .bridge-art{
+.reduced-motion .approach-foreground{
   transform:none!important
 }
 @media(min-width:1800px){
@@ -1347,30 +1306,6 @@ select{
   .service-copy .text-link{
     margin-top:15px
   }
-  .bridge{
-    min-height:95svh;
-    padding:75px 0 65px
-  }
-  .bridge-first{
-    font-size:24vw;
-    margin-top:42px
-  }
-  .bridge-art{
-    width:145%;
-    max-width:none;
-    max-height:60svh;
-    margin-top:10px
-  }
-  .bridge-ending{
-    margin-top:22px
-  }
-  .bridge-ending h2{
-    font-size:16vw
-  }
-  .bridge-ending p{
-    font-size:12px;
-    margin-top:20px
-  }
   .work-section{
     padding:0 5%
   }
@@ -1633,9 +1568,6 @@ select{
   .hero-description{
     font-size:12px
   }
-}
-.bridge-art{
-  aspect-ratio:1672/941
 }
 .site-dialog>.dialog-close{
   position:sticky;
@@ -1916,7 +1848,7 @@ h1,h2,h3{
 .micro,.service-topline,.practice-ribbon,.section-heading>span,.work-caption>.micro,.film-title .micro,.menu-content>.micro,.menu-content nav .micro,.enquiry-content>.micro,.motion-control{
   font-size:12px
 }
-.chapter-copy>p:not(.micro),.service-copy>p,.body-copy,.portal-summary,.hero-description,.enquiry-intro,.work-caption>p:not(.micro),.bridge-ending p{
+.chapter-copy>p:not(.micro),.service-copy>p,.body-copy,.portal-summary,.hero-description,.enquiry-intro,.work-caption>p:not(.micro){
   font-size:clamp(16px,1.2vw,18px);
   line-height:1.75;
   color:var(--text-muted)
@@ -2347,9 +2279,6 @@ a:not(.wordmark):not(.footer-name):not(.btn-primary):hover{
   .service-media figcaption{
     font-size:12px;
     padding:14px 12px
-  }
-  .bridge-ending p,.work-caption>p:not(.micro),.enquiry-intro{
-    font-size:16px
   }
   .work-caption>.micro,.closing-copy>.micro,.craft-copy>.micro,.section-heading>span{
     font-size:12px
