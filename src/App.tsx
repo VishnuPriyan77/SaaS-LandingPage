@@ -99,6 +99,59 @@ function VideoFormats({ reduced, onContact }: { reduced: boolean; onContact: () 
   </div>;
 }
 
+function SelectedWorks({ reduced }: { reduced: boolean }) {
+  const root = useRef<HTMLElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    if (reduced || !root.current || !stage.current) return;
+    const section = root.current;
+    const frame = stage.current;
+
+    const context = gsap.context(() => {
+      const offset = (fraction: number) => () => frame.clientHeight * fraction;
+      const timeline = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          trigger: section,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: true,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      timeline
+        .fromTo('.selected-works-water', { yPercent: -2 }, { yPercent: 2, duration: 1 }, 0)
+        .fromTo('.selected-works-first', { y: offset(.22), opacity: 1 }, { y: 0, duration: .5 }, 0)
+        .to('.selected-works-first', { y: offset(-.24), opacity: 0, duration: .34 }, .5)
+        .fromTo('.selected-works-vessel', { y: offset(.55), opacity: 1 }, { y: 0, duration: .5 }, 0)
+        .to('.selected-works-vessel', { y: offset(-.45), duration: .5 }, .5)
+        .to('.selected-works-vessel', { opacity: 0, duration: .24 }, .76)
+        .fromTo('.selected-works-wake', { opacity: 0, scaleY: .45 }, { opacity: .85, scaleY: 1, duration: .37 }, .08)
+        .to('.selected-works-wake', { opacity: .05, duration: .46 }, .5)
+        .fromTo('.selected-works-last', { y: offset(.23), opacity: 0 }, { y: 0, opacity: 1, duration: .28 }, .22)
+        .to('.selected-works-last', { y: offset(-.31), duration: .5 }, .5);
+    }, section);
+
+    return () => context.revert();
+  }, [reduced]);
+
+  return <section id="selected-works" className={`selected-works${reduced ? '' : ' selected-works--scroll'}`} ref={root} aria-labelledby="selected-works-title">
+    <div className="selected-works-stage" ref={stage}>
+      <img className="selected-works-water" src="/assets/selected-works/water.webp" alt="" loading="lazy" decoding="async" />
+      <div className="selected-works-vessel" aria-hidden="true">
+        <div className="selected-works-wake" />
+        <img src="/assets/selected-works/cursor-boat.webp" alt="" loading="lazy" decoding="async" />
+      </div>
+      <h2 id="selected-works-title" className="selected-works-title">
+        <span className="selected-works-first">Selected</span>{' '}
+        <span className="selected-works-last">Works</span>
+      </h2>
+    </div>
+  </section>;
+}
+
 function Opening({ reduced, onContact }: { reduced: boolean; onContact: () => void }) {
   const root = useRef<HTMLElement>(null);
   const video = useRef<HTMLVideoElement>(null);
@@ -276,13 +329,14 @@ export function App() {
       <Approach reduced={reduced} onContact={contact} />
       <section className="craft-section container" id="services"><div className="craft-copy"><p className="micro">02 / WHAT I CAN HELP WITH</p><h2 className="craft-words"><span>A clear story.</span><span>A considered frame.</span><span>A reason for every move.</span></h2><p className="body-copy">I create motion that helps people follow your product’s story. From the first script to the final sound mix, I shape the details around what your audience needs to understand.</p><TextLink primary onClick={contact}>Tell me about your project</TextLink></div><img className="craft-image" src={`${A}craft-detail.webp`} alt="A precise glass corner with a red alignment point, illustrating attention to detail." loading="lazy" /></section>
       <VideoFormats reduced={reduced} onContact={contact} />
+      <SelectedWorks reduced={reduced} />
       <section className="work-section container" id="work"><div className="section-heading"><p className="micro">03 / SELECTED WORK</p><span className="micro">A CLIENT FILM. A PERSONAL EXPLORATION.</span></div><article className="work-feature ofacto"><img src={`${A}work-ofacto.jpg`} alt="Ofacto Labs VEX 0.5 product reveal." loading="lazy" /><div className="work-caption"><p className="micro">CLIENT WORK / PILOT PROGRAMME LAUNCH</p><h2>Ofacto Labs</h2><p>A client launch film, from script and storyboard through<br className="desktop-break" /> animation, editing, music and sound.</p><button className="outline-button btn-ghost" onClick={() => setModal('ofacto')}><Play size={13} weight="fill" /> Watch the launch film <span>01:04</span></button></div></article><article className="work-feature personal"><img src={`${A}work-personal-showcase-v2.jpg`} alt="Purple glasslike mascot from Vishnu’s personal SaaS motion showcase." loading="lazy" /><div className="work-caption"><p className="micro">SELF-INITIATED WORK / PERSONAL MOTION SHOWCASE</p><h2>Your story in motion</h2><p>An exploration of SaaS storytelling,<br className="desktop-break" /> interface animation and visual rhythm.</p><button className="outline-button btn-ghost" onClick={() => setModal('reel')}><Play size={13} weight="fill" /> Watch the showcase <span>00:35</span></button><small>Silent preview</small></div></article></section>
       <section className="closing" id="contact"><img src={`${A}studio-settled.webp`} alt="The three glass displays return in the dark motion studio." loading="lazy" /><div className="closing-copy"><p className="micro">HAVE A PRODUCT IN MIND?</p><h2>Let’s make it<br />understood.</h2><button className="outline-button btn-primary" onClick={contact}>Tell me about your project <ArrowUpRight size={17} /></button></div></section>
     </main>
     <footer className="site-footer container"><div className="footer-top"><a className="footer-name" href="#top" onClick={e => { e.preventDefault(); navigate('top'); }}>vishnu priyan</a><p>Independent motion designer.<br />From script to final frame.</p><button className="back-top micro" onClick={() => navigate('top')}>Back to top <ArrowUp size={16} /></button></div><div className="footer-bottom"><a href={`mailto:${EMAIL}`}>{EMAIL} <ArrowUpRight size={13} /></a><div className="footer-links"><a href="https://www.linkedin.com/in/b-vishnu-priyan/" target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight size={12} /></a><a href="https://www.fiverr.com/vishnu_priyan_b/" target="_blank" rel="noreferrer">Fiverr <ArrowUpRight size={12} /></a></div><span>© {new Date().getFullYear()} Vishnu Priyan</span></div></footer>
     <div className="page-progress" aria-hidden="true"><div className="page-progress-fill" /></div>
     <dialog ref={dialog} className={`site-dialog ${modal === 'menu' ? 'menu-dialog' : ''} ${isFilm ? 'film-dialog' : ''}`} aria-label={modal === 'menu' ? 'Explore the site' : isFilm ? 'Motion film player' : 'Project enquiry'} onCancel={e => { e.preventDefault(); close(); }} onClick={e => { if (e.target === e.currentTarget && modal !== 'menu') close(); }}><button className="dialog-close" onClick={close} aria-label="Close dialog"><X size={23} weight="light" /></button>
-      {modal === 'menu' ? <div className="menu-content"><p className="micro">VISHNU PRIYAN / INDEPENDENT MOTION</p><nav aria-label="Main navigation">{[['01', 'Introduction', 'top'], ['02', 'Approach', 'approach'], ['03', 'Services', 'services'], ['04', 'Selected work', 'work']].map(([n, label, id]) => <a href={`#${id}`} onClick={e => { e.preventDefault(); navigate(id); }} key={id}><span className="micro">{n}</span>{label}<ArrowUpRight size={30} weight="light" /></a>)}<button onClick={contact}><span className="micro">05</span>Let’s talk<ArrowUpRight size={30} weight="light" /></button></nav><div className="menu-bottom"><a href={`mailto:${EMAIL}`}>{EMAIL}</a><button className="micro motion-control" onClick={() => { window.scrollTo({ top: 0, behavior: 'auto' }); setMotionOff(v => !v); }} disabled={systemReduced}>{systemReduced ? 'Reduced motion enabled' : reduced ? 'Motion off — enable' : 'Motion on — disable'}</button></div></div> : isFilm ? <div className="film-content"><div className="film-title"><span>{modal === 'ofacto' ? 'Ofacto Labs — Pilot programme launch' : 'Your story in motion — Personal showcase'}</span><span className="micro">{modal === 'ofacto' ? 'CLIENT FILM' : 'SELF-INITIATED WORK'}</span></div><video ref={filmRef} src={`/assets/${modal === 'ofacto' ? 'ofacto-launch.mp4' : 'reel.mp4'}`} controls playsInline autoPlay preload="metadata" /><p className="film-note">{modal === 'ofacto' ? 'Script, storyboard, animation, editing, music and sound by Vishnu Priyan.' : 'Personal motion showcase. This draft export is unfinished and silent.'}</p></div> : modal === 'contact' ? <div className="enquiry-content"><p className="micro">A GOOD PROJECT STARTS WITH A CONVERSATION</p><h2>Tell me about<br />your project.</h2><p className="enquiry-intro">Share what you’re building, who it’s for and what you’d like the video to explain.</p><form onSubmit={e => { e.preventDefault(); window.location.href = enquiryDraft(new FormData(e.currentTarget)); setEmailReady(true); }}><div className="form-row"><label>Your name<input name="name" autoComplete="name" placeholder="Name" required /></label><label>Email address<input name="email" type="email" autoComplete="email" placeholder="you@company.com" required /></label></div><label>Product or website <span>(optional)</span><input name="product" placeholder="Your product name or link" /></label><div className="form-row"><label>What do you need?<select name="type" aria-label="What do you need?"><option>Explainer</option><option>Product demo</option><option>Launch film</option><option>Promotional video</option><option>Let’s discuss</option></select></label><label>Deadline / budget <span>(optional)</span><input name="timing" placeholder="A rough idea is fine" /></label></div><label>Project brief<textarea name="brief" rows={3} placeholder="What should your audience understand by the end?" required /></label><button type="submit" className="outline-button btn-primary">Continue in email <ArrowUpRight size={16} /></button><p className="form-note" role="status">{emailReady ? 'Your email app was requested. Send the draft there, or copy my address below.' : 'Opens your email app with these details. Nothing is submitted here.'}</p></form><button className="copy-email" onClick={async () => { try { await navigator.clipboard.writeText(EMAIL); setCopied(true); } catch { setCopied(false); } }}>{copied ? <Check size={15} /> : <Copy size={15} />}{copied ? 'Email address copied' : 'Copy my email address'}</button><a className="direct-email" href={`mailto:${EMAIL}`}>{EMAIL}</a></div> : null}
+      {modal === 'menu' ? <div className="menu-content"><p className="micro">VISHNU PRIYAN / INDEPENDENT MOTION</p><nav aria-label="Main navigation">{[['01', 'Introduction', 'top'], ['02', 'Approach', 'approach'], ['03', 'Services', 'services'], ['04', 'Selected work', 'selected-works']].map(([n, label, id]) => <a href={`#${id}`} onClick={e => { e.preventDefault(); navigate(id); }} key={id}><span className="micro">{n}</span>{label}<ArrowUpRight size={30} weight="light" /></a>)}<button onClick={contact}><span className="micro">05</span>Let’s talk<ArrowUpRight size={30} weight="light" /></button></nav><div className="menu-bottom"><a href={`mailto:${EMAIL}`}>{EMAIL}</a><button className="micro motion-control" onClick={() => { window.scrollTo({ top: 0, behavior: 'auto' }); setMotionOff(v => !v); }} disabled={systemReduced}>{systemReduced ? 'Reduced motion enabled' : reduced ? 'Motion off — enable' : 'Motion on — disable'}</button></div></div> : isFilm ? <div className="film-content"><div className="film-title"><span>{modal === 'ofacto' ? 'Ofacto Labs — Pilot programme launch' : 'Your story in motion — Personal showcase'}</span><span className="micro">{modal === 'ofacto' ? 'CLIENT FILM' : 'SELF-INITIATED WORK'}</span></div><video ref={filmRef} src={`/assets/${modal === 'ofacto' ? 'ofacto-launch.mp4' : 'reel.mp4'}`} controls playsInline autoPlay preload="metadata" /><p className="film-note">{modal === 'ofacto' ? 'Script, storyboard, animation, editing, music and sound by Vishnu Priyan.' : 'Personal motion showcase. This draft export is unfinished and silent.'}</p></div> : modal === 'contact' ? <div className="enquiry-content"><p className="micro">A GOOD PROJECT STARTS WITH A CONVERSATION</p><h2>Tell me about<br />your project.</h2><p className="enquiry-intro">Share what you’re building, who it’s for and what you’d like the video to explain.</p><form onSubmit={e => { e.preventDefault(); window.location.href = enquiryDraft(new FormData(e.currentTarget)); setEmailReady(true); }}><div className="form-row"><label>Your name<input name="name" autoComplete="name" placeholder="Name" required /></label><label>Email address<input name="email" type="email" autoComplete="email" placeholder="you@company.com" required /></label></div><label>Product or website <span>(optional)</span><input name="product" placeholder="Your product name or link" /></label><div className="form-row"><label>What do you need?<select name="type" aria-label="What do you need?"><option>Explainer</option><option>Product demo</option><option>Launch film</option><option>Promotional video</option><option>Let’s discuss</option></select></label><label>Deadline / budget <span>(optional)</span><input name="timing" placeholder="A rough idea is fine" /></label></div><label>Project brief<textarea name="brief" rows={3} placeholder="What should your audience understand by the end?" required /></label><button type="submit" className="outline-button btn-primary">Continue in email <ArrowUpRight size={16} /></button><p className="form-note" role="status">{emailReady ? 'Your email app was requested. Send the draft there, or copy my address below.' : 'Opens your email app with these details. Nothing is submitted here.'}</p></form><button className="copy-email" onClick={async () => { try { await navigator.clipboard.writeText(EMAIL); setCopied(true); } catch { setCopied(false); } }}>{copied ? <Check size={15} /> : <Copy size={15} />}{copied ? 'Email address copied' : 'Copy my email address'}</button><a className="direct-email" href={`mailto:${EMAIL}`}>{EMAIL}</a></div> : null}
     </dialog>
   </div>;
 }
