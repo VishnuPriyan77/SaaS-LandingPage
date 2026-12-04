@@ -99,55 +99,72 @@ function VideoFormats({ reduced, onContact }: { reduced: boolean; onContact: () 
   </div>;
 }
 
+const SELECTED_WORKS_ASSET = '/assets/selected-works/';
+const SELECTED_WORKS_LAST_FRAME = 147;
+const SELECTED_WORKS_FPS = 30;
+
 function SelectedWorks({ reduced }: { reduced: boolean }) {
   const root = useRef<HTMLElement>(null);
-  const stage = useRef<HTMLDivElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  const [failed, setFailed] = useState(false);
+  const animated = !reduced && !failed;
 
   useLayoutEffect(() => {
-    if (reduced || !root.current || !stage.current) return;
     const section = root.current;
-    const frame = stage.current;
+    const film = video.current;
+    if (!animated || !section || !film) return;
 
-    const context = gsap.context(() => {
-      const offset = (fraction: number) => () => frame.clientHeight * fraction;
-      const timeline = gsap.timeline({
-        defaults: { ease: 'none' },
-        scrollTrigger: {
-          trigger: section,
-          start: 'top top',
-          end: 'bottom bottom',
-          scrub: true,
-          invalidateOnRefresh: true,
-        },
-      });
+    let desiredFrame = 0;
+    const showFrame = () => {
+      if (film.readyState < 1 || film.seeking) return;
+      const time = (desiredFrame + 0.1) / SELECTED_WORKS_FPS;
+      if (Math.abs(time - film.currentTime) > 0.01) film.currentTime = time;
+    };
+    const sync = ({ progress }: ScrollTrigger) => {
+      desiredFrame = Math.round(progress * SELECTED_WORKS_LAST_FRAME);
+      showFrame();
+    };
+    const trigger = ScrollTrigger.create({
+      trigger: section,
+      start: 'top top',
+      end: 'bottom bottom',
+      onUpdate: sync,
+      onRefresh: sync,
+    });
+    sync(trigger);
+    film.addEventListener('loadedmetadata', showFrame);
+    film.addEventListener('seeked', showFrame);
 
-      timeline
-        .fromTo('.selected-works-water', { yPercent: -2 }, { yPercent: 2, duration: 1 }, 0)
-        .fromTo('.selected-works-first', { y: offset(.22), opacity: 1 }, { y: 0, duration: .5 }, 0)
-        .to('.selected-works-first', { y: offset(-.24), opacity: 0, duration: .34 }, .5)
-        .fromTo('.selected-works-vessel', { y: offset(.55), opacity: 1 }, { y: 0, duration: .5 }, 0)
-        .to('.selected-works-vessel', { y: offset(-.45), duration: .5 }, .5)
-        .to('.selected-works-vessel', { opacity: 0, duration: .24 }, .76)
-        .fromTo('.selected-works-wake', { opacity: 0, scaleY: .45 }, { opacity: .85, scaleY: 1, duration: .37 }, .08)
-        .to('.selected-works-wake', { opacity: .05, duration: .46 }, .5)
-        .fromTo('.selected-works-last', { y: offset(.23), opacity: 0 }, { y: 0, opacity: 1, duration: .28 }, .22)
-        .to('.selected-works-last', { y: offset(-.31), duration: .5 }, .5);
-    }, section);
+    const load = () => {
+      if (!film.getAttribute('src')) film.src = SELECTED_WORKS_ASSET + 'sailboat-v1.mp4';
+    };
+    const observer = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        load();
+        observer?.disconnect();
+      },
+      { rootMargin: '125% 0px' },
+    );
+    if (observer) observer.observe(section);
+    else load();
 
-    return () => context.revert();
-  }, [reduced]);
+    return () => {
+      observer?.disconnect();
+      trigger.kill();
+      film.removeEventListener('loadedmetadata', showFrame);
+      film.removeEventListener('seeked', showFrame);
+    };
+  }, [animated]);
 
-  return <section id="selected-works" className={`selected-works${reduced ? '' : ' selected-works--scroll'}`} ref={root} aria-labelledby="selected-works-title">
-    <div className="selected-works-stage" ref={stage}>
-      <img className="selected-works-water" src="/assets/selected-works/water.webp" alt="" loading="lazy" decoding="async" />
-      <div className="selected-works-vessel" aria-hidden="true">
-        <div className="selected-works-wake" />
-        <img src="/assets/selected-works/cursor-boat.webp" alt="" loading="lazy" decoding="async" />
-      </div>
-      <h2 id="selected-works-title" className="selected-works-title">
-        <span className="selected-works-first">Selected</span>{' '}
-        <span className="selected-works-last">Works</span>
-      </h2>
+  return <section id="selected-works" className={`selected-works${animated ? ' selected-works--scroll' : ''}`} ref={root} aria-labelledby="selected-works-title">
+    <div className="selected-works-stage">
+      {animated
+        ? <video ref={video} className="selected-works-media" poster={SELECTED_WORKS_ASSET + 'sailboat-entry.webp'}
+            preload="auto" playsInline muted aria-hidden="true" onError={() => setFailed(true)} />
+        : <img className="selected-works-media" src={SELECTED_WORKS_ASSET + 'sailboat-still.webp'} alt=""
+            loading="lazy" decoding="async" />}
+      <h2 id="selected-works-title" className="selected-works-title">Selected Works</h2>
     </div>
   </section>;
 }
