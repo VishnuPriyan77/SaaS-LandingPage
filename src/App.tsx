@@ -9,8 +9,8 @@ import { approachAt } from './approach-motion';
 
 gsap.registerPlugin(ScrollTrigger);
 const A = '/assets/redesign-v1/';
-const OPENING = '/assets/cursor-glass/opening-v12.mp4';
-const OPENING_POSTER = '/assets/cursor-glass/opening-v12.webp';
+const OPENING = '/assets/cursor-glass/opening-v14.mp4';
+const OPENING_POSTER = '/assets/cursor-glass/opening-v14.webp';
 const PUZZLE = '/assets/approach-puzzle/assembly-v2.mp4';
 const PUZZLE_POSTER = '/assets/approach-puzzle/opening.webp';
 const PUZZLE_STILL = '/assets/approach-puzzle/assembled.webp';
