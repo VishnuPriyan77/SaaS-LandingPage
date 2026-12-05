@@ -173,6 +173,7 @@ section[id],div[id]{
   position:relative
 }
 .hero-stage{
+  --approach-blue:#1eaeef;
   position:sticky;
   top:0;
   height:100svh;
@@ -279,8 +280,17 @@ section[id],div[id]{
   position:absolute;
   inset:0;
   visibility:hidden;
-  clip-path:inset(50%);
-  background:#10384e
+  opacity:0;
+  pointer-events:none;
+  background:var(--approach-blue)
+}
+.smoke-tint{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  opacity:0;
+  mix-blend-mode:color;
+  background:var(--approach-blue)
 }
 .portal-film{
   display:block;
@@ -541,7 +551,11 @@ section[id],div[id]{
   background:var(--bg)
 }
 .selected-works--scroll{
-  height:198svh
+  position:relative;
+  height:198svh;
+  margin-top:-26svh;
+  pointer-events:none;
+  background:transparent
 }
 .selected-works-stage{
   position:relative;
@@ -555,7 +569,8 @@ section[id],div[id]{
 .selected-works--scroll .selected-works-stage{
   position:sticky;
   top:0;
-  height:100svh
+  height:100svh;
+  mask-image:linear-gradient(to bottom,transparent,#000 calc(var(--works-feather-size,26%) * var(--works-feather,1)),#000)
 }
 .selected-works-media{
   position:absolute;
@@ -590,8 +605,14 @@ section[id],div[id]{
   margin-top:-22svh
 }
 @media(max-aspect-ratio:1/1){
-  .selected-works--scroll{height:180svh}
-  .selected-works--scroll .selected-works-media{height:min(100%,140vw)}
+  .selected-works--scroll{--works-feather-size:18%;height:180svh;margin-top:-18svh}
+  .selected-works--scroll .selected-works-media{
+    --works-media-height:min(100%,140vw);
+    height:var(--works-media-height);
+    top:calc((100% - var(--works-media-height)) * var(--works-entry,0) / 2);
+    left:0;
+    mask-image:linear-gradient(to bottom,transparent,#000 8%,#000 92%,transparent)
+  }
   .selected-works--scroll + .work-section{margin-top:-18svh}
 }
 .work-section{
@@ -617,13 +638,6 @@ section[id],div[id]{
   display:flex;
   align-items:center;
   justify-content:center
-}
-.work-feature>img{
-  width:100%;
-  height:100%;
-  position:absolute;
-  inset:0;
-  object-fit:contain
 }
 .work-caption{
   position:relative;
@@ -874,37 +888,6 @@ select{
   font-size:12px;
   color:var(--text-muted)
 }
-.film-dialog{
-  width:min(1200px,96vw);
-  max-width:96vw
-}
-.film-content{
-  padding:72px 25px 25px
-}
-.film-title{
-  display:flex;
-  justify-content:space-between;
-  gap:20px;
-  margin-bottom:20px;
-  font-size:12px
-}
-.film-title .micro{
-  font-size:12px;
-  flex-shrink:0;
-  color:var(--text-muted)
-}
-.film-content video{
-  display:block;
-  width:100%;
-  max-height:70svh;
-  background:var(--bg)
-}
-.film-note{
-  font-size:12px;
-  line-height:1.8;
-  margin-top:18px;
-  color:var(--text-muted)
-}
 .menu-dialog{
   position:fixed;
   inset:0;
@@ -1013,7 +996,7 @@ select{
 .static-story .approach-portal{
   position:relative;
   height:100svh;
-  clip-path:none;
+  opacity:1;
   visibility:visible
 }
 .static-story .portal-copy{
@@ -1375,12 +1358,6 @@ select{
     background:var(--bg);
     margin-bottom:35px
   }
-  .work-feature>img{
-    position:relative;
-    height:auto;
-    aspect-ratio:16/9;
-    object-fit:contain
-  }
   .work-caption{
     padding:28px 17px 36px;
     background:var(--bg)
@@ -1516,17 +1493,6 @@ select{
     right:12px;
     top:10px
   }
-  .film-content{
-    padding:65px 12px 20px
-  }
-  .film-title{
-    flex-direction:column;
-    font-size:12px;
-    gap:10px
-  }
-  .film-note{
-    font-size:12px
-  }
   .menu-content{
     padding:90px 8% 40px;
     justify-content:flex-start
@@ -1586,12 +1552,14 @@ select{
   display:block;
   min-height:0
 }
-.work-feature>img{
-  position:relative;
+.work-film{
+  display:block;
+  width:100%;
   height:auto;
   max-height:80svh;
-  aspect-ratio:16/9;
-  object-fit:contain
+  object-fit:contain;
+  color-scheme:dark;
+  background:var(--bg)
 }
 .work-caption{
   padding:42px 20px 48px;
@@ -1600,7 +1568,7 @@ select{
 .personal .work-caption{
   background:var(--bg)
 }
-@media(max-aspect-ratio:4/3){
+@media(4/5 < aspect-ratio <= 4/3){
   .portal-film{
     object-fit:contain
   }
@@ -1612,7 +1580,7 @@ select{
   .work-caption{
     padding:28px 17px 36px
   }
-  .work-feature>img{
+  .work-film{
     max-height:none
   }
   .chapter-copy>p:not(.micro),.service-copy>p,.body-copy{
@@ -1898,7 +1866,7 @@ h1,h2,h3{
 .section-heading{
   padding-inline:0
 }
-.micro,.service-topline,.practice-ribbon,.section-heading>span,.work-caption>.micro,.film-title .micro,.menu-content>.micro,.menu-content nav .micro,.enquiry-content>.micro,.motion-control{
+.micro,.service-topline,.practice-ribbon,.section-heading>span,.work-caption>.micro,.menu-content>.micro,.menu-content nav .micro,.enquiry-content>.micro,.motion-control{
   font-size:12px
 }
 .chapter-copy>p:not(.micro),.service-copy>p,.body-copy,.portal-summary,.hero-description,.enquiry-intro,.work-caption>p:not(.micro){
@@ -1927,7 +1895,7 @@ input,select,textarea{
 label{
   font-size:14px
 }
-label>span,input::placeholder,textarea::placeholder,.form-note,.copy-email,.direct-email,.film-note,.footer-top>p,.footer-bottom,.footer-bottom>span,.footer-bottom>a{
+label>span,input::placeholder,textarea::placeholder,.form-note,.copy-email,.direct-email,.footer-top>p,.footer-bottom,.footer-bottom>span,.footer-bottom>a{
   font-size:12px
 }
 .footer-top>p{
@@ -2256,13 +2224,13 @@ a:not(.wordmark):not(.footer-name):not(.btn-primary):hover{
     font-size:clamp(42px,12vw,65px)
   }
   .portal-copy{
-    padding-top:120px
+    padding-top:clamp(72px,11svh,110px)
   }
   .portal-copy h2{
-    font-size:clamp(54px,15.5vw,80px)
+    font-size:clamp(48px,14vw,76px)
   }
   .portal-summary{
-    bottom:19%;
+    bottom:16%;
     width:auto;
     max-width:90%;
     font-size:16px;
@@ -2377,7 +2345,7 @@ a:not(.wordmark):not(.footer-name):not(.btn-primary):hover{
   label>span,input::placeholder,textarea::placeholder{
     font-size:12px
   }
-  .enquiry-content>.micro,.film-title .micro,.film-note,.menu-content>.micro,.menu-content nav .micro,.menu-bottom>a,.motion-control{
+  .enquiry-content>.micro,.menu-content>.micro,.menu-content nav .micro,.menu-bottom>a,.motion-control{
     font-size:12px
   }
   .menu-content nav a,.menu-content nav button{
@@ -2389,12 +2357,6 @@ a:not(.wordmark):not(.footer-name):not(.btn-primary):hover{
   }
   .menu-content>.micro{
     margin-bottom:25px
-  }
-  .film-title{
-    font-size:16px
-  }
-  .film-content{
-    padding-top:70px
   }
 }
 @media(max-width:650px) and (max-height:740px){
@@ -2453,7 +2415,7 @@ a:not(.wordmark):not(.footer-name):not(.btn-primary):hover{
 @keyframes ambient-pink{0%,100%{transform:translate(-5%,8%) rotate(-12deg) scale(.95)}50%{transform:translate(18%,-12%) rotate(9deg) scale(1.12)}}
 @keyframes ambient-cyan{0%,100%{transform:translate(8%,-5%) scale(1.07)}50%{transform:translate(-15%,12%) scale(.9)}}
 .static-story.hero-runway{height:auto}
-@media(max-width:650px){.hero-film{object-fit:contain;object-position:center}.ambient-glow span{filter:blur(38px)}}
+@media(max-width:650px){.ambient-glow span{filter:blur(38px)}}
 @media(prefers-reduced-motion:reduce){.ambient-glow{display:none}}
 .hero-intro h1{text-shadow:0 2px 4px rgba(9,43,115,.38),0 7px 28px rgba(9,43,115,.48)}
 
